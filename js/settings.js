@@ -8,9 +8,7 @@ const DEFAULTS = {
   mismatch: 'medium', // short | medium | long
   readAloud: false,
   sound: false,
-  code: null, // 4-digit string when the helper code is on
   lastPairs: null,
-  lastBackup: null,
   installDismissed: false,
   howToSeen: false,
 };

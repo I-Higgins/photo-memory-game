@@ -1,10 +1,11 @@
-// Back up / restore albums as one .zip:
+// Back up albums that were added in older versions as one .zip:
 //   photo-pairs.json            manifest (albums, captions, order, cover)
 //   photos/<id>.jpg             display image
 //   thumbs/<id>.jpg             card thumbnail
-// Restore merges by id, so restoring twice never duplicates anything.
+// The game no longer adds or plays family photos; this only lets people keep
+// the photos they added before. The format is unchanged.
 
-import { writeZip, readZip } from './zip.js';
+import { writeZip } from './zip.js';
 import * as db from './db.js';
 
 export const FORMAT = 'photo-pairs-backup';
@@ -65,54 +66,4 @@ export async function saveFile(blob, name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   return 'downloaded';
-}
-
-/**
- * Restore from a backup file. Returns { albums: n, added: n, skipped: n }.
- * Throws BadBackupError before writing anything if the file isn't valid.
- */
-export async function restoreBackup(file) {
-  let entries;
-  let manifest;
-  try {
-    entries = await readZip(file);
-    const m = entries.get('photo-pairs.json');
-    if (!m) throw new Error('No manifest');
-    manifest = JSON.parse(await m.text());
-    if (!manifest || manifest.format !== FORMAT || !Array.isArray(manifest.albums)) throw new Error('Wrong format');
-    for (const a of manifest.albums) {
-      if (typeof a.id !== 'string' || !Array.isArray(a.photos)) throw new Error('Wrong format');
-      for (const p of a.photos) {
-        if (typeof p.id !== 'string' || !entries.has(`photos/${p.id}.jpg`)) throw new Error('Missing photo');
-      }
-    }
-  } catch (e) {
-    const err = new Error('Bad backup');
-    err.name = 'BadBackupError';
-    err.cause = e;
-    throw err;
-  }
-
-  let added = 0;
-  let skipped = 0;
-  for (const a of manifest.albums) {
-    const existing = await db.getAlbum(a.id);
-    const now = Date.now();
-    if (!existing) {
-      await db.putAlbum({ id: a.id, name: a.name || 'Album', coverPhotoId: a.coverPhotoId || null, created: a.created || now });
-    }
-    const have = new Set(await db.photoIdsIn(a.id));
-    for (const p of a.photos) {
-      if (have.has(p.id)) { skipped++; continue; }
-      const display = new Blob([await entries.get(`photos/${p.id}.jpg`).arrayBuffer()], { type: 'image/jpeg' });
-      const t = entries.get(`thumbs/${p.id}.jpg`);
-      const thumb = t ? new Blob([await t.arrayBuffer()], { type: 'image/jpeg' }) : display;
-      await db.putPhoto({ id: p.id, albumId: a.id, caption: (p.caption || '').slice(0, 60), display, thumb, order: p.order ?? now, added: p.added || now });
-      added++;
-    }
-    if (existing && !existing.coverPhotoId && a.coverPhotoId) {
-      await db.putAlbum({ ...existing, coverPhotoId: a.coverPhotoId });
-    }
-  }
-  return { albums: manifest.albums.length, added, skipped, names: manifest.albums.map((a) => a.name) };
 }

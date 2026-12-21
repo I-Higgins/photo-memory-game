@@ -5,7 +5,7 @@
 // WebKit builds (and Safari private browsing) refuse Blobs in IndexedDB,
 // while ArrayBuffers work everywhere. Callers always see Blobs.
 
-const DB_NAME = 'photo-pairs';
+export const DB_NAME = 'photo-pairs';
 const DB_VERSION = 1;
 let dbPromise;
 

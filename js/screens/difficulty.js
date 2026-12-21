@@ -12,13 +12,13 @@ export async function renderDifficulty(root, { type, id, startGame }) {
   if (!source) { location.hash = '#/'; return; }
   const s = getSettings();
   const n = source.photos.length;
-  const word = type === 'pack' ? 'pictures' : 'photos';
+  const word = 'pictures';
   const choices = pairOptions(n).map((o) => {
     const [cols, rows] = GRIDS.land[o.cards];
     const cell = Math.floor(Math.min((200 - (cols - 1) * 6) / cols, ((150 - (rows - 1) * 6) / rows) * 1.2));
     const cellH = Math.round(cell / 1.2);
     const last = s.lastPairs === o.pairs && o.enabled;
-    const reason = o.enabled ? '' : `Needs ${o.pairs} ${word}. This album has ${n}.`;
+    const reason = o.enabled ? '' : `Needs ${o.pairs} ${word}. This set has ${n}.`;
     const aria = `${o.pairs} pairs, ${o.cards} cards${last ? ', played last time' : ''}${reason ? '. ' + reason : ''}`;
     return `<button type="button" class="choice" data-pairs="${o.pairs}" ${o.enabled ? '' : 'disabled'} aria-label="${esc(aria)}">
       <span class="mini" aria-hidden="true"><span class="mini-grid" style="grid-template-columns:repeat(${cols}, ${cell}px)">
@@ -37,7 +37,7 @@ export async function renderDifficulty(root, { type, id, startGame }) {
     <div class="choices">${choices}</div>
     <div class="peek-row">
       <div><div class="row-label" id="peek-label">Look at all the cards first</div>
-      <div class="row-help">The photos show for a few seconds, then turn over.</div></div>
+      <div class="row-help">The pictures show for a few seconds, then turn over.</div></div>
       ${switchHtml('peek-switch', 'peek-label', s.peek)}
     </div>
   </main>`);
