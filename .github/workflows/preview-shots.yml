@@ -16,7 +16,5 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node scripts/preview-shots.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: preview-shots
-          path: preview-shots
+      - name: Print screenshots (base64) for the reviewer to fetch from the log
+        run: for f in preview-shots/*.png; do echo "SHOT-BEGIN $(basename $f)"; base64 -w 0 "$f"; echo; echo "SHOT-END"; done
