@@ -111,6 +111,18 @@ input:focus-visible { outline-offset: 3px; }
 .pack img { width: 84px; height: 84px; flex: none; border-radius: 18px; }
 .pack .name { font-size: calc(var(--fs-body) + 1px); line-height: 1.24; }
 .pack .count { font-size: var(--fs-small); }
+.set-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.set .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 18px 18px 0; }
+.set .strip img { width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.old-photos {
+  background: var(--surface); border-radius: var(--radius-xl); padding: 24px 28px; display: flex; gap: 20px; align-items: center;
+  box-shadow: var(--shadow-card); border: var(--card-border);
+}
+.old-photos .body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.old-photos h2 { font-size: calc(var(--fs-body) + 2px); }
+.old-photos p { color: var(--ink-2); font-size: var(--fs-body); line-height: 1.4; }
+.old-photos p.small { font-size: var(--fs-small); min-height: 1.3em; }
+.old-photos .btn { flex: none; min-height: 56px; padding: 0 22px; border-radius: 14px; font-size: calc(var(--fs-small) + 2px); font-weight: 600; gap: 8px; }
 .empty-albums {
   background: var(--surface); border-radius: var(--radius-xl); padding: 24px 28px; display: flex; gap: 20px; align-items: center;
   box-shadow: var(--shadow-card); border: var(--card-border);
@@ -463,6 +475,12 @@ input:focus-visible { outline-offset: 3px; }
   .album-grid .tile .meta { flex: 1; padding: 0; min-width: 0; }
   .album-grid .tile .play-chip { min-height: 48px; padding: 0 16px; font-size: calc(var(--fs-small) + 1px); }
   .album-grid .tile .play-chip svg { display: none; }
+  .set-grid { grid-template-columns: 1fr; gap: 12px; }
+  .set .strip { gap: 6px; padding: 12px 12px 0; }
+  .set .strip img { border-radius: 10px; }
+  .set .meta { padding: 10px 12px 12px; }
+  .set .play-chip { min-height: 48px; padding: 0 16px; font-size: calc(var(--fs-small) + 1px); }
+  .old-photos { flex-direction: column; align-items: stretch; padding: 20px; gap: 16px; }
   .pack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .pack { min-height: 0; padding: 8px; gap: 10px; border-radius: var(--radius-md); }
   .pack img { width: 56px; height: 56px; border-radius: 12px; }

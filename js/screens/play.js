@@ -29,12 +29,6 @@ export function hasResumableRound() {
   return !!(saved && !saved.round.done);
 }
 
-export function savedRoundSource() {
-  const t = loadRoundText();
-  const saved = t && G.restore(t);
-  return saved ? { type: saved.sourceType, id: saved.sourceId } : null;
-}
-
 const motifSvg = '<svg viewBox="0 0 104 88" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="14" width="54" height="62" rx="6" transform="rotate(-9 35 45)" opacity=".55"/><rect x="40" y="10" width="54" height="62" rx="6" transform="rotate(8 67 41)"/><path d="M67 52c-7-5-11-9-11-13.5a5.5 5.5 0 0 1 11-1.5 5.5 5.5 0 0 1 11 1.5C78 43 74 47 67 52z" fill="currentColor"/></svg>';
 const corners = [
   ['left:11px;top:11px', 'M0 0h28L0 28z'],
@@ -42,7 +36,7 @@ const corners = [
   ['left:11px;bottom:11px', 'M0 28h28L0 0z'],
   ['right:11px;bottom:11px', 'M28 28H0L28 0z'],
 ].map(([pos, d]) => `<svg class="corner" style="${pos}" viewBox="0 0 28 28" aria-hidden="true"><path d="${d}"/></svg>`).join('');
-const missingHtml = `<span class="missing">${icon('photo-error', 56)}<b>This photo couldn’t be shown</b><span>It still matches its pair</span></span>`;
+const missingHtml = `<span class="missing">${icon('photo-error', 56)}<b>This picture couldn’t be shown</b><span>It still matches its pair</span></span>`;
 
 export async function renderGame(root, nav) {
   const text = loadRoundText();
@@ -71,7 +65,7 @@ export async function renderGame(root, nav) {
   const view = el(`<div class="game" role="main">
     <header class="game-bar">
       <a class="btn btn-quiet btn-player btn-back" href="#/play/${source.type}/${encodeURIComponent(source.id)}" data-act="back">${icon('back', 28)}<span>Back</span></a>
-      <div class="title"><h1>${esc(source.name)}</h1><p class="sub" role="status">Find the matching photos</p></div>
+      <div class="title"><h1>${esc(source.name)}</h1><p class="sub" role="status">Find the matching pictures</p></div>
       <div class="tools" data-top-tools>
         <button type="button" class="btn btn-quiet btn-player" data-act="hint">${icon('hint', 26)}<span>Hint</span></button>
         <button type="button" class="btn btn-quiet btn-player" data-act="restart">${icon('restart', 26)}<span>Restart</span></button>
@@ -196,7 +190,7 @@ export async function renderGame(root, nav) {
     const caption = cap(pid);
     const rm = reducedMotion();
     const ov = el(`<div class="overlay moment" role="dialog" aria-modal="true" aria-label="Pair found">
-      <div class="mat">${u ? `<img src="${u.display}" alt="${esc(caption || 'Photo')}">` : missingHtml}</div>
+      <div class="mat">${u ? `<img src="${u.display}" alt="${esc(caption || 'Picture')}">` : missingHtml}</div>
       ${caption ? `<p class="caption">${esc(caption)}</p>` : ''}
       <div class="actions">
         ${getSettings().readAloud ? `<button type="button" class="btn btn-quiet btn-main" data-act="read">${icon('read-aloud', 28)}<span>Read aloud</span></button>` : ''}
@@ -230,13 +224,13 @@ export async function renderGame(root, nav) {
     const ov = el(`<div class="overlay complete" role="dialog" aria-modal="true" aria-labelledby="done-t">
       <div class="head">${icon('heart', 48, 'style="color:var(--pick)"').replace('var(--heart)', 'var(--pick)')}
         <h2 id="done-t">You found every pair</h2>
-        <p>${words} lovely memories from ${esc(source.name)}</p></div>
+        <p>${words} pairs found in ${esc(source.name)}</p></div>
       <div class="collage${small ? ' small' : ''}">${found.map((pid, n) => {
         const u = urls.get(pid);
-        return `<div class="polaroid" style="--rot:${ROTS[n % ROTS.length]}deg;animation-delay:${n * 80}ms">${u ? `<img src="${u.thumb}" alt="${esc(cap(pid) || 'Photo')}">` : `<div style="width:150px;height:130px">${missingHtml}</div>`}</div>`;
+        return `<div class="polaroid" style="--rot:${ROTS[n % ROTS.length]}deg;animation-delay:${n * 80}ms">${u ? `<img src="${u.thumb}" alt="${esc(cap(pid) || 'Picture')}">` : `<div style="width:150px;height:130px">${missingHtml}</div>`}</div>`;
       }).join('')}</div>
       <div class="actions">
-        <a class="btn btn-quiet btn-main" href="#/" data-act="another">Choose another album</a>
+        <a class="btn btn-quiet btn-main" href="#/" data-act="another">Choose other pictures</a>
         <button type="button" class="btn btn-primary btn-main" data-act="again">Play again</button>
       </div></div>`);
     ov.querySelector('[data-act="another"]').addEventListener('click', () => clearRound());
@@ -263,7 +257,7 @@ export async function renderGame(root, nav) {
     buildCards();
     layout();
     save();
-    if (getSettings().peek) startPeek(); else sub.textContent = 'Find the matching photos';
+    if (getSettings().peek) startPeek(); else sub.textContent = 'Find the matching pictures';
   }
 
   function askRestart() {
@@ -313,7 +307,7 @@ export async function renderGame(root, nav) {
     if (!peeking) return;
     clearTimers();
     peeking = false;
-    sub.textContent = 'Find the matching photos';
+    sub.textContent = 'Find the matching pictures';
     layout();
     const cards = [...grid.children];
     if (reducedMotion()) { paint(); }

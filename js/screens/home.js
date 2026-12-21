@@ -1,48 +1,28 @@
-import * as db from '../db.js';
 import { packs } from '../starter-packs.js';
 import { icon } from '../icons.js';
-import { esc, el, plural, objectUrl, appMark, coverPlaceholder } from '../ui.js';
+import { esc, el, appMark } from '../ui.js';
 import { getSettings, setSettings } from '../settings.js';
-import { MIN_PHOTOS } from '../game.js';
 import { isStandalone } from '../pwa.js';
+import { hasOldAlbums, saveOldPhotos } from '../old-photos.js';
 
 export async function renderHome(root) {
-  const albums = await db.listAlbums().catch(() => []);
-  const covers = {};
-  for (const a of albums) {
-    let pid = a.coverPhotoId;
-    if (!pid && a.count) pid = (await db.listPhotos(a.id, false))[0]?.id;
-    if (pid) {
-      const p = await db.getPhoto(pid);
-      if (p) covers[a.id] = objectUrl(p.thumb);
-    }
-  }
   const s = getSettings();
   const showInstall = !isStandalone() && !s.installDismissed;
+  const oldAlbums = await hasOldAlbums();
 
-  const albumTiles = albums.map((a) => {
-    const cover = covers[a.id] ? `<img class="cover" src="${covers[a.id]}" alt="">` : coverPlaceholder();
-    const count = plural(a.count, 'photo', 'photos');
-    if (a.count < MIN_PHOTOS) {
-      return `<div class="tile is-short" role="group" aria-label="${esc(a.name)}, ${count}. Needs at least ${MIN_PHOTOS} photos to play.">${cover}
-        <div class="meta"><div><div class="name">${esc(a.name)}</div><div class="count">${count}</div></div>
-        <span class="short-note">Needs ${MIN_PHOTOS} photos to play</span></div></div>`;
-    }
-    return `<a class="tile" href="#/play/album/${encodeURIComponent(a.id)}" aria-label="Play ${esc(a.name)}, ${count}">${cover}
-      <div class="meta"><div><div class="name">${esc(a.name)}</div><div class="count">${count}</div></div>
+  const setTiles = packs().map((p) => {
+    const strip = [p.cover, ...p.photos.map((ph) => ph.src).filter((src) => src !== p.cover)].slice(0, 4);
+    return `<a class="tile set" href="#/play/pack/${p.id}" aria-label="Play ${esc(p.name)}, ${p.photos.length} pictures">
+      <span class="strip" aria-hidden="true">${strip.map((src) => `<img src="${src}" alt="">`).join('')}</span>
+      <div class="meta"><div><div class="name">${esc(p.name)}</div><div class="count">${p.photos.length} pictures</div></div>
       <span class="play-chip">${icon('play', 20)}Play</span></div></a>`;
   }).join('');
 
-  const packTiles = packs().map((p) => `<a class="tile pack" href="#/play/pack/${p.id}" aria-label="Play ${esc(p.name)}, ${p.photos.length} pictures">
-      <img src="${p.cover}" alt="">
-      <div><div class="name">${esc(p.name)}</div><div class="count">${p.photos.length} pictures</div></div></a>`).join('');
-
   const view = el(`<main class="screen home">
     <header class="home-head">
-      <div class="brand">${appMark(52)}<h1>Pick an album to play</h1></div>
+      <div class="brand">${appMark(52)}<h1>Pick some pictures to play</h1></div>
       <nav class="home-actions" aria-label="More">
         <a class="btn btn-quiet btn-top" href="#/settings">${icon('settings', 24)}<span>Settings</span></a>
-        <a class="btn btn-quiet btn-top" href="#/helper">${icon('lock', 24)}<span>Family helper</span></a>
       </nav>
     </header>
     ${showInstall ? `<section class="install" aria-labelledby="h-install">
@@ -55,18 +35,34 @@ export async function renderHome(root) {
         </ol></div>
       <button type="button" class="btn btn-quiet" data-act="not-now">Not now</button>
     </section>` : ''}
-    <section class="section" aria-labelledby="h-albums">
-      <h2 id="h-albums">Family albums</h2>
-      ${albums.length ? `<div class="album-grid">${albumTiles}</div>` : `<div class="empty-albums">
-        <img src="assets/app/album-placeholder.svg" alt="" width="112" height="80" style="border-radius:12px">
-        <p><strong>No family albums yet</strong>Open Family helper to add photos from this iPad. Until then, try the starter pictures.</p></div>`}
+    <section class="section" aria-label="Picture sets">
+      <div class="set-grid">${setTiles}</div>
     </section>
-    <section class="section" aria-labelledby="h-packs">
-      <h2 id="h-packs">Starter pictures</h2>
-      <div class="pack-grid">${packTiles}</div>
-    </section>
+    ${oldAlbums ? `<section class="old-photos" aria-labelledby="h-old">
+      <div class="body"><h2 id="h-old">Your family photos</h2>
+        <p>Family photo albums aren’t part of this free version any more. The photos you added are still on this iPad. You can save a copy of them.</p>
+        <p class="small" data-old-msg role="status"></p></div>
+      <button type="button" class="btn btn-quiet" data-act="save-old">${icon('back-up', 24)}<span>Save my photos</span></button>
+    </section>` : ''}
   </main>`);
   const nn = view.querySelector('[data-act="not-now"]');
   if (nn) nn.addEventListener('click', () => { setSettings({ installDismissed: true }); nn.closest('.install').remove(); });
+  const so = view.querySelector('[data-act="save-old"]');
+  if (so) {
+    so.addEventListener('click', async () => {
+      const msg = view.querySelector('[data-old-msg]');
+      so.disabled = true;
+      msg.textContent = 'Making the file…';
+      try {
+        const r = await saveOldPhotos();
+        msg.textContent = r === 'cancelled' ? '' : 'Saved. Keep the file somewhere safe, like iCloud Drive.';
+      } catch (e) {
+        console.error(e); // eslint-disable-line no-console
+        msg.textContent = 'That didn’t work. Please try again.';
+      } finally {
+        so.disabled = false;
+      }
+    });
+  }
   root.replaceChildren(view);
 }
