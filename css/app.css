@@ -121,7 +121,8 @@ input:focus-visible { outline-offset: 3px; }
 .old-photos .body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .old-photos h2 { font-size: calc(var(--fs-body) + 2px); }
 .old-photos p { color: var(--ink-2); font-size: var(--fs-body); line-height: 1.4; }
-.old-photos p.small { font-size: var(--fs-small); min-height: 1.3em; }
+.old-photos p.small { font-size: var(--fs-small); }
+.old-photos p.small:empty { display: none; }
 .old-photos .btn { flex: none; min-height: 56px; padding: 0 22px; border-radius: 14px; font-size: calc(var(--fs-small) + 2px); font-weight: 600; gap: 8px; }
 .empty-albums {
   background: var(--surface); border-radius: var(--radius-xl); padding: 24px 28px; display: flex; gap: 20px; align-items: center;
